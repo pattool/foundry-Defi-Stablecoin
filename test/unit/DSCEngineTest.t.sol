@@ -55,11 +55,7 @@ contract DSCEngineTest is Test {
     /* ------------------------------------------------------------------
     #                           PRICE TESTS
     # ------------------------------------------------------------------*/
-<<<<<<< HEAD
     function testGetUsdValue() public view {
-=======
-    function testGetUsdValue() public {
->>>>>>> a758baa40ba5da809397ea8c5a2dafdb7e91b084
         uint256 ethAmount = 15e18;
         uint256 expectedUsd = 30000e18;
         uint256 actualUsd = dsce.getUsdValue(weth, ethAmount);
