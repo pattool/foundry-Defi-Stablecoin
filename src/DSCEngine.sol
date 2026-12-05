@@ -208,7 +208,23 @@ contract DSCEngine is ReentrancyGuard {
         _revertIfHealthFactorIsBroken(msg.sender);
     }
 
-    function liquidate() external {}
+    /*
+    * @param collateral The erc20 collateral address to liquidate from the user
+    * @param user The user who has broken the health factor. Their _healthFactor should be below MIN_HEALTH_FACTOR
+    * @param debToCover The amount of DSC you want to burn to improve the users health factor
+    * @notice You can partially liquidate a user
+    * @notice You will get a liquidation bonus for taking the users funds
+    * @notice This function working assumes the protocol will be roughly 200% overcollateralized in order for this to work
+    * @notice A know bug would be if the protocol were 100% or less collateralized, then we wouldn't be able to incentive the liquidators
+    * For example, if the price of the collateral plummeted before anyone could be liquidated
+    *
+    * Follows CEI: Checks, Effects, Interactions
+    */
+    function liquidate(address Collateral, address user, uint256 debToCover)
+        external
+        moreThanZero(debToCover)
+        nonReentrant
+    {}
 
     /* ------------------------------------------------------------------
     #                   PRIVATE & INTERNAL VIEW FUNCTIONS
