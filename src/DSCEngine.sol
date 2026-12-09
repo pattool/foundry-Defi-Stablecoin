@@ -244,8 +244,8 @@ contract DSCEngine is ReentrancyGuard {
     /*
      * @dev low-level internal function, do not call unless the function calling it is checking for health factor 1being broken
      */
-    function _burnDsc(uint256 amountDscToBurn, address onBehalfof, address dscFrom) private {
-        s_DSCMinted[onBehalfof] -= amountDscToBurn;
+    function _burnDsc(uint256 amountDscToBurn, address onBehalfOf, address dscFrom) private {
+        s_DSCMinted[onBehalfOf] -= amountDscToBurn;
         bool success = i_dsc.transferFrom(dscFrom, address(this), amountDscToBurn);
         if (!success) {
             revert DSCEngine__TransferFailed();
