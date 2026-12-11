@@ -304,6 +304,14 @@ contract DSCEngine is ReentrancyGuard {
     /*------------------------------------------------------------------
     #                     PUBLIC & EXTERNAL VIEW FUNCTIONS
     # ------------------------------------------------------------------*/
+    function calculateHealthFactor(uint256 totalDscMinted, uint256 collateralValueInUsd)
+        external
+        pure
+        returns (uint256)
+    {
+        return _calculateHealthFactor(totalDscMinted, collateralValueInUsd);
+    }
+
     function getTokenAmountFromUsd(address token, uint256 usdAmountInWei) public view returns (uint256) {
         AggregatorV3Interface priceFeed = AggregatorV3Interface(s_priceFeeds[token]);
         (, int256 price,,,) = priceFeed.latestRoundData();

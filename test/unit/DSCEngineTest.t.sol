@@ -169,4 +169,17 @@ contract DSCEngineTest is Test {
         uint256 userBalance = dsc.balanceOf(USER);
         assertEq(userBalance, AMOUNT_TO_MINT);
     }
+
+    function testCannotMintWithoutDepositingCollateral() public {
+        vm.startPrank(USER);
+
+        // Do NOT deposit collateral; do NOT approve anything.
+        // Try to mint — should revert because health factor will be broken.
+        // With 0 collateral, the health factor will be 0
+        uint256 expectedHealthFactor = dsce.calculateHealthFactor(AMOUNT_TO_MINT, 0);
+        vm.expectRevert(abi.encodeWithSelector(DSCEngine.DSCEngine__BreaksHealthFactor.selector, expectedHealthFactor));
+        dsce.mintDsc(AMOUNT_TO_MINT);
+
+        vm.stopPrank();
+    }
 }
