@@ -182,4 +182,14 @@ contract DSCEngineTest is Test {
 
         vm.stopPrank();
     }
+
+    /* ------------------------------------------------------------------
+     #                          BURN DSC TESTS
+     # ------------------------------------------------------------------*/
+    function testRevertsIfBurnAmountIsZero() public depositedCollateralAndMintedDsc {
+        vm.startPrank(USER);
+        vm.expectRevert(DSCEngine.DSCEngine__NeedsMoreThanZero.selector);
+        dsce.burnDsc(0);
+        vm.stopPrank();
+    }
 }
