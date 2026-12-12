@@ -212,12 +212,19 @@ contract DSCEngineTest is Test {
     /* ------------------------------------------------------------------
      #                     REDEEM COLLATERAL TESTS
      # ------------------------------------------------------------------*/
-    function testRevertsIfRedeemAmountIsZero() public {
+    function testRevertsIfRedeemAmountIsZero() public depositedCollateralAndMintedDsc {
         vm.startPrank(USER);
-        ERC20Mock(weth).approve(address(dsce), AMOUNT_COLLATERAL);
-        dsce.depositCollateralAndMintDsc(weth, AMOUNT_COLLATERAL, AMOUNT_TO_MINT);
         vm.expectRevert(DSCEngine.DSCEngine__NeedsMoreThanZero.selector);
         dsce.redeemCollateral(weth, 0);
         vm.stopPrank();
+    }
+
+    function testCanRedeemCollateral() public depositedCollateral {
+        vm.startPrank(USER);
+        dsce.redeemCollateral(weth, AMOUNT_COLLATERAL);
+        vm.stopPrank();
+
+        uint256 userBalance = ERC20Mock(weth).balanceOf(USER);
+        assertEq(userBalance, STARTING_ERC20_BALANCE);
     }
 }
