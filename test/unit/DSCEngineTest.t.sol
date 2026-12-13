@@ -227,4 +227,17 @@ contract DSCEngineTest is Test {
         uint256 userBalance = ERC20Mock(weth).balanceOf(USER);
         assertEq(userBalance, STARTING_ERC20_BALANCE);
     }
+
+    /* ------------------------------------------------------------------
+     #                       HEALTH FACTOR TESTS
+     # ------------------------------------------------------------------*/
+    function testProperlyReportsHealthFactor() public depositedCollateralAndMintedDsc {
+        uint256 expectedHealthFactor = 100 ether;
+        uint256 healthFactor = dsce.getHealthFactor(USER);
+        // $100 minted with $20,000 collateral at 50% liquidation threshold
+        // means that we must have $200 collatareral at all times.
+        // 20,000 * 0.5 = 10,000
+        // 10,000 / 100 = 100 health factor
+        assertEq(healthFactor, expectedHealthFactor);
+    }
 }
