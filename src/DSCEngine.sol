@@ -344,5 +344,16 @@ contract DSCEngine is ReentrancyGuard {
     {
         (totalDscMinted, collateralValueInUsd) = _getAccountInformation(user);
     }
+
+    /* ------------------------------------------------------------------
+     #                          EXTERNAL PURE FUNCTIONS
+     # ------------------------------------------------------------------*/
+    function getLiquidationBonus() external pure returns (uint256) {
+        return LIQUIDATION_BONUS;
+    }
+
+    function getLiquidationPrecision() external pure returns (uint256) {
+        return LIQUIDATION_PRECISION;
+    }
 }
 

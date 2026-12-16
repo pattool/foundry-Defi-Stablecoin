@@ -44,6 +44,7 @@ contract DSCEngineTest is Test {
 
     address public USER = makeAddr("user");
     address public LIQUIDATOR = makeAddr("liquidator");
+    uint256 public constant COLLATERAL_TO_COVER = 20 ether;
     uint256 public constant AMOUNT_COLLATERAL = 10 ether;
     uint256 public constant AMOUNT_TO_MINT = 100 ether;
     uint256 public constant STARTING_ERC20_BALANCE = 10 ether;
@@ -276,19 +277,24 @@ contract DSCEngineTest is Test {
         ERC20Mock(weth).approve(address(dsce), AMOUNT_COLLATERAL);
         dsce.depositCollateralAndMintDsc(weth, AMOUNT_COLLATERAL, AMOUNT_TO_MINT);
         vm.stopPrank();
-        int256 ethUsdUpdatedPrice = 18e8; // 1 ETH = $18
 
+        int256 ethUsdUpdatedPrice = 18e8; // 1 ETH = $18
         MockV3Aggregator(ethUsdPriceFeed).updateAnswer(ethUsdUpdatedPrice);
         uint256 userHealthFactor = dsce.getHealthFactor(USER);
 
-        ERC20Mock(weth).mint(LIQUIDATOR, AMOUNT_COLLATERAL);
+        ERC20Mock(weth).mint(LIQUIDATOR, COLLATERAL_TO_COVER);
 
         vm.startPrank(LIQUIDATOR);
-        ERC20Mock(weth).approve(address(dsce), AMOUNT_COLLATERAL);
-        dsce.depositCollateralAndMintDsc(weth, AMOUNT_COLLATERAL, AMOUNT_TO_MINT);
+        ERC20Mock(weth).approve(address(dsce), COLLATERAL_TO_COVER);
+        dsce.depositCollateralAndMintDsc(weth, COLLATERAL_TO_COVER, AMOUNT_TO_MINT);
         dsc.approve(address(dsce), AMOUNT_TO_MINT);
         dsce.liquidate(weth, USER, AMOUNT_TO_MINT); // We are covering their whole debt
         vm.stopPrank();
         _;
+    }
+
+    function testLiquidatorTakesOnUsersDebt() public liquidated {
+        (uint256 liquidatorDscMinted,) = dsce.getAccountInformation(LIQUIDATOR);
+        assertEq(liquidatorDscMinted, AMOUNT_TO_MINT);
     }
 }
