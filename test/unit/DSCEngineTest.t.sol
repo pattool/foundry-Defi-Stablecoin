@@ -293,6 +293,17 @@ contract DSCEngineTest is Test {
         _;
     }
 
+    function testLiquidationPayoutIsCorrect() public liquidated {
+        uint256 liquidatorWethBalance = ERC20Mock(weth).balanceOf(LIQUIDATOR);
+        uint256 expectedWeth = dsce.getTokenAmountFromUsd(weth, AMOUNT_TO_MINT)
+            + (dsce.getTokenAmountFromUsd(weth, AMOUNT_TO_MINT)
+                * dsce.getLiquidationBonus()
+                / dsce.getLiquidationPrecision());
+        uint256 hardCodedExpected = 6_111_111_111_111_111_110;
+        assertEq(liquidatorWethBalance, hardCodedExpected);
+        assertEq(liquidatorWethBalance, expectedWeth);
+    }
+
     function testLiquidatorTakesOnUsersDebt() public liquidated {
         (uint256 liquidatorDscMinted,) = dsce.getAccountInformation(LIQUIDATOR);
         assertEq(liquidatorDscMinted, AMOUNT_TO_MINT);
