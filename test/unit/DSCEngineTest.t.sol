@@ -324,4 +324,9 @@ contract DSCEngineTest is Test {
         (uint256 liquidatorDscMinted,) = dsce.getAccountInformation(LIQUIDATOR);
         assertEq(liquidatorDscMinted, AMOUNT_TO_MINT);
     }
+
+    function testUserHasNoMoreDebt() public liquidated {
+        (uint256 userDscMinted,) = dsce.getAccountInformation(USER);
+        assertEq(userDscMinted, 0);
+    }
 }
