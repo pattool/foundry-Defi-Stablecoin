@@ -304,6 +304,22 @@ contract DSCEngineTest is Test {
         assertEq(liquidatorWethBalance, expectedWeth);
     }
 
+    function testUserStillHasSomeEthAfterLiquidation() public liquidated {
+        // Get how much WETH the user lost
+        uint256 amountLiquidated = dsce.getTokenAmountFromUsd(weth, AMOUNT_TO_MINT)
+            + (dsce.getTokenAmountFromUsd(weth, AMOUNT_TO_MINT)
+                * dsce.getLiquidationBonus()
+                / dsce.getLiquidationPrecision());
+
+        uint256 usdAmountLiquidated = dsce.getUsdValue(weth, amountLiquidated);
+        uint256 expectedUserCollateralValueInUsd = dsce.getUsdValue(weth, AMOUNT_COLLATERAL) - (usdAmountLiquidated);
+
+        (, uint256 userCollateralValueInUsd) = dsce.getAccountInformation(USER);
+        uint256 hardCodedExpectedValue = 70_000_000_000_000_000_020;
+        assertEq(userCollateralValueInUsd, expectedUserCollateralValueInUsd);
+        assertEq(userCollateralValueInUsd, hardCodedExpectedValue);
+    }
+
     function testLiquidatorTakesOnUsersDebt() public liquidated {
         (uint256 liquidatorDscMinted,) = dsce.getAccountInformation(LIQUIDATOR);
         assertEq(liquidatorDscMinted, AMOUNT_TO_MINT);
