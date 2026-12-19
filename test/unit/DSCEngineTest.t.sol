@@ -45,9 +45,11 @@ contract DSCEngineTest is Test {
     address public USER = makeAddr("user");
     address public LIQUIDATOR = makeAddr("liquidator");
     uint256 public constant COLLATERAL_TO_COVER = 20 ether;
-    uint256 public constant AMOUNT_COLLATERAL = 10 ether;
-    uint256 public constant AMOUNT_TO_MINT = 100 ether;
+    uint256 public constant AMOUNT_COLLATERAL = 10 ether; // 10 weth
+    uint256 public constant AMOUNT_TO_MINT = 100 ether; // 100$
     uint256 public constant STARTING_ERC20_BALANCE = 10 ether;
+    uint256 public constant MIN_HEALTH_FACTOR = 1e18;
+    uint256 public constant LIQUIDATION_TRESHOLD = 50;
 
     function setUp() public {
         deployer = new DeployDSC();
@@ -328,5 +330,28 @@ contract DSCEngineTest is Test {
     function testUserHasNoMoreDebt() public liquidated {
         (uint256 userDscMinted,) = dsce.getAccountInformation(USER);
         assertEq(userDscMinted, 0);
+    }
+
+    /* ------------------------------------------------------------------
+     #                   VIEW AND PURE FUNCTION TESTS
+     # ------------------------------------------------------------------*/
+    function testGetCollateralTokenPriceFeed() public {
+        address priceFeed = dsce.getCollateralTokenPriceFeed(weth);
+        assertEq(priceFeed, ethUsdPriceFeed);
+    }
+
+    function testGetCollateralTokens() public {
+        address[] memory collateralTokens = dsce.getCollateralTokens();
+        assertEq(collateralTokens[0], weth);
+    }
+
+    function testGetMinHealthFactor() public {
+        uint256 minHealthFactor = dsce.getMinHealthFactor();
+        assertEq(minHealthFactor, MIN_HEALTH_FACTOR);
+    }
+
+    function testGetLiquidationThreshold() public {
+        uint256 liquidationThreshold = dsce.getLiquidationThreshold();
+        assertEq(liquidationThreshold, LIQUIDATION_TRESHOLD);
     }
 }
