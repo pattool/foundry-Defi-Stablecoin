@@ -367,4 +367,10 @@ contract DSCEngineTest is Test {
         uint256 collateralBalance = dsce.getCollateralBalanceOfUser(USER, weth);
         assertEq(collateralBalance, AMOUNT_COLLATERAL);
     }
+
+    function testGetAccountCollateralValue() public depositedCollateral {
+        uint256 collateralValue = dsce.getAccountCollateralValue(USER);
+        uint256 expectedCollateralValue = dsce.getUsdValue(weth, AMOUNT_COLLATERAL);
+        assertEq(collateralValue, expectedCollateralValue);
+    }
 }
