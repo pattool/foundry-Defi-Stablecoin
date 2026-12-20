@@ -359,11 +359,7 @@ contract DSCEngineTest is Test {
         assertEq(collateralValue, expectedCollateralValue);
     }
 
-    function testGetCollateralBalanceOfUser() public {
-        vm.startPrank(USER);
-        ERC20Mock(weth).approve(address(dsce), AMOUNT_COLLATERAL);
-        dsce.depositCollateral(weth, AMOUNT_COLLATERAL);
-        vm.stopPrank();
+    function testGetCollateralBalanceOfUser() public depositedCollateral {
         uint256 collateralBalance = dsce.getCollateralBalanceOfUser(USER, weth);
         assertEq(collateralBalance, AMOUNT_COLLATERAL);
     }
