@@ -364,6 +364,14 @@ contract DSCEngine is ReentrancyGuard {
     /* ------------------------------------------------------------------
      #                          EXTERNAL PURE FUNCTIONS
      # ------------------------------------------------------------------*/
+    function getAdditionalFeedPrecision() external pure returns (uint256) {
+        return ADDITIONAL_FEED_PRECISION;
+    }
+
+    function getPrecision() external pure returns (uint256) {
+        return PRECISION;
+    }
+
     function getLiquidationBonus() external pure returns (uint256) {
         return LIQUIDATION_BONUS;
     }

@@ -136,6 +136,29 @@ contract DSCEngineTest is Test {
     /* ------------------------------------------------------------------
      #                  DEPOSITCOLLATERALANDMINTDSC TESTS
      # ------------------------------------------------------------------*/
+    function testRevertsIfMintedDscBreaksHealthFactor() public {
+        (, int256 price,,,) = MockV3Aggregator(ethUsdPriceFeed).latestRoundData();
+
+        assert(price > 0);
+
+        // casting to uint256 is safe because price > 0 is checked above
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint256 priceUint256 = uint256(price);
+
+        uint256 amountToMint =
+            (AMOUNT_COLLATERAL * (priceUint256 * dsce.getAdditionalFeedPrecision())) / dsce.getPrecision();
+
+        vm.startPrank(USER);
+        ERC20Mock(weth).approve(address(dsce), AMOUNT_COLLATERAL);
+
+        uint256 expectedHealthFactor =
+            dsce.calculateHealthFactor(amountToMint, dsce.getUsdValue(weth, AMOUNT_COLLATERAL));
+
+        vm.expectRevert(abi.encodeWithSelector(DSCEngine.DSCEngine__BreaksHealthFactor.selector, expectedHealthFactor));
+        dsce.depositCollateralAndMintDsc(weth, AMOUNT_COLLATERAL, amountToMint);
+        vm.stopPrank();
+    }
+
     modifier depositedCollateralAndMintedDsc() {
         vm.startPrank(USER);
         ERC20Mock(weth).approve(address(dsce), AMOUNT_COLLATERAL);
