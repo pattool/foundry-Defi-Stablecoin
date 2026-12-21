@@ -190,6 +190,29 @@ contract DSCEngineTest is Test {
         vm.stopPrank();
     }
 
+    function testRevertsIfMintAmountBreaksHealthFactor() public depositedCollateral {
+        (, int256 price,,,) = MockV3Aggregator(ethUsdPriceFeed).latestRoundData();
+
+        assert(price > 0);
+
+        // casting to uint256 is safe because price > 0 is checked above
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint256 priceUint256 = uint256(price);
+
+        uint256 amountToMint =
+            (AMOUNT_COLLATERAL * (priceUint256 * dsce.getAdditionalFeedPrecision())) / dsce.getPrecision();
+
+        vm.startPrank(USER);
+
+        uint256 expectedHealthFactor =
+            dsce.calculateHealthFactor(amountToMint, dsce.getUsdValue(weth, AMOUNT_COLLATERAL));
+
+        vm.expectRevert(abi.encodeWithSelector(DSCEngine.DSCEngine__BreaksHealthFactor.selector, expectedHealthFactor));
+
+        dsce.mintDsc(amountToMint);
+        vm.stopPrank();
+    }
+
     function testCanMintDsc() public depositedCollateral {
         vm.prank(USER);
         dsce.mintDsc(AMOUNT_TO_MINT);
