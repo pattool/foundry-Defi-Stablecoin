@@ -357,6 +357,10 @@ contract DSCEngine is ReentrancyGuard {
         return s_collateralDeposited[user][token];
     }
 
+    function getDsc() external view returns (address) {
+        return address(i_dsc);
+    }
+
     /* ------------------------------------------------------------------
      #                          EXTERNAL PURE FUNCTIONS
      # ------------------------------------------------------------------*/
