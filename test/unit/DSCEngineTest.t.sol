@@ -374,4 +374,10 @@ contract DSCEngineTest is Test {
         address dscAddress = dsce.getDsc();
         assertEq(dscAddress, address(dsc));
     }
+
+    function testLiquidationPrecision() public view {
+        uint256 expectedLiquidationPrecision = 100;
+        uint256 actualLiquidationPrecision = dsce.getLiquidationPrecision();
+        assertEq(actualLiquidationPrecision, expectedLiquidationPrecision);
+    }
 }
