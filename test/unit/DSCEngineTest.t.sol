@@ -302,6 +302,16 @@ contract DSCEngineTest is Test {
         vm.stopPrank();
     }
 
+    function testCanRedeemDepositedCollateral() public depositedCollateralAndMintedDsc {
+        vm.startPrank(USER);
+        dsc.approve(address(dsce), AMOUNT_TO_MINT);
+        dsce.redeemCollateralForDsc(weth, AMOUNT_COLLATERAL, AMOUNT_TO_MINT);
+        vm.stopPrank();
+
+        uint256 userBalance = dsc.balanceOf(USER);
+        assertEq(userBalance, 0);
+    }
+
     /* ------------------------------------------------------------------
      #                       HEALTH FACTOR TESTS
      # --------------------------------------------------------------------*/
