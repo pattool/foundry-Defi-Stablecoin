@@ -292,8 +292,19 @@ contract DSCEngineTest is Test {
     }
 
     /* ------------------------------------------------------------------
-     #                       HEALTH FACTOR TESTS
+     #                   REDEEMCOLLATERAL FOR DSC TESTS
      # ------------------------------------------------------------------*/
+    function testMustRedeemMoreThanZero() public depositedCollateralAndMintedDsc {
+        vm.startPrank(USER);
+        dsc.approve(address(dsce), AMOUNT_TO_MINT);
+        vm.expectRevert(DSCEngine.DSCEngine__NeedsMoreThanZero.selector);
+        dsce.redeemCollateralForDsc(weth, 0, AMOUNT_TO_MINT);
+        vm.stopPrank();
+    }
+
+    /* ------------------------------------------------------------------
+     #                       HEALTH FACTOR TESTS
+     # --------------------------------------------------------------------*/
     function testProperlyReportsHealthFactor() public depositedCollateralAndMintedDsc {
         uint256 expectedHealthFactor = 100 ether;
         uint256 healthFactor = dsce.getHealthFactor(USER);
