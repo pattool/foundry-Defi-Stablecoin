@@ -39,6 +39,7 @@ contract Invariants is StdInvariant, Test {
         console.log("weth value:", wethValueInUsd);
         console.log("btc value:", btcValueInUsd);
         console.log("total supply:", totalSupply);
+        console.log("Times mint is called:", handler.timesMintIsCalled());
 
         assert(wethValueInUsd + btcValueInUsd >= totalSupply);
     }
