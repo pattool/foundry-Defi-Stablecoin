@@ -43,4 +43,13 @@ contract Invariants is StdInvariant, Test {
 
         assert(wethValueInUsd + btcValueInUsd >= totalSupply);
     }
+
+    function invariant_gettersShouldNotRevert() public view {
+        dsce.getCollateralTokens();
+        dsce.getCollateralBalanceOfUser(address(1), address(weth));
+        dsce.getAccountCollateralValue(address(1));
+        dsce.getAccountInformation(address(1));
+        dsce.getUsdValue(weth, 100);
+        dsce.getUsdValue(btc, 100);
+    }
 }
